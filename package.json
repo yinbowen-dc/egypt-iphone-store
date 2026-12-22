@@ -1,0 +1,12 @@
+{
+  "name": "cairo-apple-hub",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "build": "node scripts/build.mjs",
+    "verify:ui": "node scripts/verify-ui.mjs"
+  }
+}

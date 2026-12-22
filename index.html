@@ -1,565 +1,148 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>CAIRO APPLE HUB — متجر آيفون مستعمل مضمون في مصر · 埃及严选二手苹果</title>
-<style>
-  :root {
-    --bg: #f6f7f9;
-    --card: #ffffff;
-    --ink: #111827;
-    --muted: #6b7280;
-    --line: #e5e7eb;
-    --brand: #0f172a;
-    --green: #059669;
-    --green-soft: #ecfdf5;
-    --blue: #2563eb;
-    --blue-soft: #eff6ff;
-    --amber: #d97706;
-    --amber-soft: #fffbeb;
-    --wa: #25d366;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font: 14.5px/1.65 "Segoe UI", Tahoma, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-  button, input, select { font: inherit; }
-  button { cursor: pointer; }
-
-  .anno {
-    display: none; direction: ltr; text-align: left;
-    background: #fef3c7; color: #92400e; border: 1px dashed #d97706;
-    font-size: 12.5px; font-weight: 700; padding: 7px 12px; border-radius: 8px; margin-bottom: 12px;
-  }
-  body.show-anno .anno { display: block; }
-
-  .top-bar {
-    background: #0f172a; color: #f8fafc; text-align: center;
-    font-size: 12.5px; padding: 8px 14px; font-weight: 600;
-  }
-
-  header {
-    position: sticky; top: 0; z-index: 30;
-    background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--line);
-  }
-  .nav {
-    max-width: 1180px; margin: 0 auto; min-height: 62px; padding: 8px 20px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  }
-  .brand { font-weight: 800; font-size: 17px; display: flex; align-items: center; gap: 8px; }
-  .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); }
-  .nav-right { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-  .lang-btn {
-    border: 1px solid var(--line); background: #fff; color: var(--ink);
-    padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
-  }
-  .lang-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
-  .anno-btn {
-    border: 1px solid #f59e0b; background: #fffbeb; color: #b45309;
-    padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
-  }
-  body.show-anno .anno-btn { background: #f59e0b; color: #fff; }
-
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 80px; }
-
-  /* Hero Trust Banner */
-  .hero {
-    background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff;
-    border-radius: 16px; padding: 26px 28px; margin-bottom: 22px;
-    display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
-  }
-  .hero h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.3; }
-  .hero p { margin: 0; color: #cbd5e1; font-size: 14px; max-width: 640px; }
-  .hero-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-  .hero-pill {
-    background: rgba(255,255,255,0.12); color: #ecfdf5; border: 1px solid rgba(255,255,255,0.18);
-    padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
-  }
-
-  /* Filters */
-  .filter-bar {
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    padding: 14px 16px; margin-bottom: 18px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  }
-  .filter-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-  .f-pill {
-    border: 1px solid var(--line); background: #f9fafb; color: var(--ink);
-    padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
-  }
-  .f-pill.active { background: var(--brand); color: #fff; border-color: var(--brand); }
-
-  /* Product Grid */
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
-  .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-    padding: 18px; display: flex; flex-direction: column; gap: 12px;
-    transition: box-shadow 0.15s;
-  }
-  .card:hover { box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); }
-
-  .phone-visual {
-    background: #f8fafc; border: 1px solid var(--line); border-radius: 12px;
-    height: 168px; display: flex; align-items: center; justify-content: center; position: relative;
-  }
-  .sku-tag {
-    position: absolute; top: 10px; inset-inline-start: 10px;
-    background: #0f172a; color: #fff; font-size: 11px; font-weight: 700;
-    padding: 3px 8px; border-radius: 6px; font-family: ui-monospace, Menlo, monospace;
-  }
-  .grade-tag {
-    position: absolute; top: 10px; inset-inline-end: 10px;
-    background: var(--green-soft); color: var(--green); font-size: 11.5px; font-weight: 700;
-    padding: 3px 9px; border-radius: 999px;
-  }
-
-  .card-title { font-size: 17px; font-weight: 800; margin: 0; }
-  .specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; }
-  .spec-item {
-    background: #f9fafb; border: 1px solid var(--line); border-radius: 8px;
-    padding: 6px 8px; display: flex; justify-content: space-between; align-items: center;
-  }
-  .spec-item strong { color: var(--ink); }
-  .spec-ok { color: var(--green); font-weight: 700; }
-
-  .price-box {
-    display: flex; align-items: baseline; justify-content: space-between;
-    padding-top: 8px; border-top: 1px solid var(--line); flex-wrap: wrap; gap: 6px;
-  }
-  .price-egp { font-size: 22px; font-weight: 800; color: var(--brand); }
-  .installment { font-size: 12px; color: var(--blue); font-weight: 700; background: var(--blue-soft); padding: 3px 8px; border-radius: 6px; }
-
-  .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
-  .btn-wa {
-    background: var(--wa); color: #fff; border: none; border-radius: 9px;
-    padding: 10px 8px; font-size: 13px; font-weight: 700;
-  }
-  .btn-buy {
-    background: var(--brand); color: #fff; border: none; border-radius: 9px;
-    padding: 10px 8px; font-size: 13px; font-weight: 700;
-  }
-
-  /* 6-Point Inspection Banner */
-  .qc-section {
-    margin-top: 34px; background: var(--card); border: 1px solid var(--line);
-    border-radius: 14px; padding: 22px;
-  }
-  .qc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 14px; }
-  .qc-item { background: var(--green-soft); border-radius: 10px; padding: 12px; font-size: 12.5px; }
-  .qc-item strong { display: block; color: var(--green); margin-bottom: 3px; font-size: 13px; }
-
-  /* Reserve / Order Modal */
-  .modal-mask {
-    position: fixed; inset: 0; background: rgba(15,23,42,0.55);
-    display: none; align-items: center; justify-content: center; z-index: 80; padding: 16px;
-  }
-  .modal-mask.open { display: flex; }
-  .modal {
-    background: #fff; border-radius: 16px; padding: 22px 24px;
-    width: min(480px, 100%); max-height: 92vh; overflow-y: auto;
-    box-shadow: 0 16px 40px rgba(0,0,0,0.25);
-  }
-  .field { margin-top: 10px; }
-  .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-  .field input, .field select {
-    width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;
-  }
-  .pay-choice { display: grid; gap: 8px; margin: 12px 0; }
-  .pay-card {
-    border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; font-size: 13px;
-  }
-  .pay-card.active { border-color: var(--green); background: var(--green-soft); }
-  .wa-preview {
-    background: #dcf8c6; border-radius: 10px; padding: 12px; margin-top: 12px; font-size: 13px; display: none;
-  }
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CAIRO APPLE HUB — آيفون مستعمل مضمون في مصر</title>
+  <meta name="description" content="Certified used iPhones in Egypt with unit-by-unit SKU tracking, real battery health, 100% 3uTools green reports, NTRA tax registration, and 14-day warranty." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="CAIRO APPLE HUB" />
+  <meta property="og:title" content="CAIRO APPLE HUB — Certified Used iPhones in Egypt" />
+  <meta property="og:description" content="Unit-by-unit inspected iPhones in Cairo & Giza: real battery health, 3uTools 100% green report, NTRA registered, InstaPay deposit or valU installments." />
+  <meta property="og:url" content="https://yinbowen-dc.github.io/egypt-iphone-store/" />
+  <meta property="og:image" content="https://yinbowen-dc.github.io/egypt-iphone-store/assets/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="CAIRO APPLE HUB — Certified Used iPhones in Egypt" />
+  <meta name="twitter:description" content="Unit-by-unit inspected iPhones in Egypt with 3uTools green report, NTRA clearance, and 14-day warranty." />
+  <meta name="twitter:image" content="https://yinbowen-dc.github.io/egypt-iphone-store/assets/og-card.png" />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="stylesheet" href="./src/styles.css" />
 </head>
-<body class="show-anno">
+<body>
+  <div class="top-bar" id="tTopBar"></div>
 
-<div class="top-bar" id="tTopBar">
-  🇪🇬 جميع الأجهزة أصلية 100% · فحص 3uTools كامل · مسجل ضريبياً NTRA · ضمان استبدال 14 يوم
-</div>
-
-<header>
-  <div class="nav">
-    <div class="brand"><span class="brand-dot"></span> CAIRO APPLE HUB</div>
-    <div class="nav-right">
-      <button class="lang-btn active" id="lAr" onclick="setLang('ar')">🇪🇬 العربية</button>
-      <button class="lang-btn" id="lZh" onclick="setLang('zh')">🇨🇳 中文</button>
-      <button class="lang-btn" id="lEn" onclick="setLang('en')">🇬🇧 EN</button>
-      <button class="anno-btn" onclick="document.body.classList.toggle('show-anno')">🔎 开关运营逻辑标注</button>
+  <header>
+    <div class="nav">
+      <a class="brand" href="./"><span class="brand-dot" aria-hidden="true"></span> <span id="brandName">CAIRO APPLE HUB</span></a>
+      <nav class="nav-right" aria-label="Language switcher">
+        <button class="lang-btn active" type="button" id="lAr" aria-pressed="true">العربية</button>
+        <button class="lang-btn" type="button" id="lZh" aria-pressed="false">中文</button>
+        <button class="lang-btn" type="button" id="lEn" aria-pressed="false">EN</button>
+      </nav>
     </div>
-  </div>
-</header>
+  </header>
 
-<div class="wrap">
-  <div class="anno">📱 埃及二手 iPhone 独立站核心逻辑 1：高客单价非标品（1.5万~5万埃镑），买家最怕 3 件事——① 翻新拆修 ② 埃及 NTRA 未缴税 90 天锁网 ③ 电池虚标。所以首屏和每台机子必须明牌写死「电池% + 无拆修 3uTools 全绿 + NTRA 已完税 + 一机一码 SKU」！</div>
-
-  <section class="hero">
-    <div>
-      <h1 id="tHeroTitle">آيفون مستعمل مضمون — جهاز بجهاز مع تقرير الفحص</h1>
-      <p id="tHeroSub">كل جهاز له رقم SKU خاص، نسبة بطارية حقيقية، فحص 3uTools أخضر بالكامل، ومعاينة قبل الدفع في القاهرة والجيزة أو شحن عبر Bosta.</p>
-      <div class="hero-pills" id="tHeroPills">
-        <span class="hero-pill">✓ مسجل NTRA (بدون جمارك إضافية)</span>
-        <span class="hero-pill">✓ بدون صيانة / شاشة أصلية</span>
-        <span class="hero-pill">✓ تقسيط valU / InstaPay / كاش</span>
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <h1 id="tHeroTitle"></h1>
+        <p id="tHeroSub"></p>
+        <div class="hero-pills" id="tHeroPills"></div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Filter Bar -->
-  <div class="anno">📱 核心逻辑 2：按机型 + 电池健康度快速筛，帮用户 10 秒挑到具体那一台现货机（每台独立库存，售出即下架）</div>
-  <div class="filter-bar">
-    <div class="filter-group" id="modelFilters"></div>
-    <div class="filter-group">
-      <select id="batteryFilter" onchange="renderCatalog()" style="padding:6px 10px;border-radius:8px;border:1px solid var(--line);font-size:12.5px;">
-        <option value="0" data-ar="كل نسب البطارية" data-zh="全部电池健康度" data-en="All Battery Health">كل نسب البطارية</option>
-        <option value="90" data-ar="بطارية 90% فأعلى" data-zh="电池 ≥ 90%" data-en="Battery 90%+">بطارية 90% فأعلى</option>
-        <option value="85" data-ar="بطارية 85% فأعلى" data-zh="电池 ≥ 85%" data-en="Battery 85%+">بطارية 85% فأعلى</option>
-      </select>
-    </div>
-  </div>
-
-  <!-- Live Inventory Grid -->
-  <div class="anno">📱 核心逻辑 3：高客单二手手机 70% 在 WhatsApp 聊 3 句成交！每台卡片提供双入口：①「WhatsApp 锁机」（自动带上 SKU+电池+价格直接问实拍视频）②「预约验机/定金锁机」（收 500 埃镑 InstaPay/Vodafone Cash 定金防放鸽子，验机满意再付尾款或走 valU 分期）</div>
-  <div class="grid" id="catalogGrid"></div>
-
-  <!-- 6-Point Inspection Trust -->
-  <section class="qc-section">
-    <h3 id="tQcTitle" style="margin:0;font-size:17px;">ضمان الفحص الـ 6 نقاط قبل التسليم</h3>
-    <div class="qc-grid" id="qcGrid"></div>
-  </section>
-</div>
-
-<!-- Reserve / COD / Installment Modal -->
-<div class="modal-mask" id="orderMask" onclick="if(event.target===this) closeModal()">
-  <div class="modal">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <strong id="mTitle" style="font-size:16px;">حجز ومعاينة الجهاز</strong>
-      <button style="border:none;background:transparent;font-size:18px;" onclick="closeModal()">✕</button>
-    </div>
-    <div id="mDeviceBox" style="background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:13px;"></div>
-
-    <form onsubmit="submitReserve(event)">
-      <div class="field">
-        <label id="lName">الاسم بالكامل *</label>
-        <input id="oName" required placeholder="مثال: كريم حسن / 张三" />
+    <div class="filter-bar">
+      <div class="filter-row">
+        <div class="filter-group" id="modelFilters" role="group" aria-label="Model filters"></div>
       </div>
-      <div class="field">
-        <label id="lPhone">رقم الموبايل / واتساب (مصر 01...) *</label>
-        <input id="oPhone" required placeholder="010xxxxxxxx" />
-      </div>
-      <div class="field">
-        <label id="lCity">طريقة الاستلام *</label>
-        <select id="oDelivery">
-          <option value="cairo">معاينة واستلام في القاهرة / الجيزة (开罗/吉萨面交验机)</option>
-          <option value="bosta">شحن مؤمّن عبر Bosta لجميع المحافظات (Bosta 保价快递)</option>
+      <div class="filter-controls">
+        <input id="searchInput" class="search-input" type="search" aria-label="Search inventory" />
+        <select id="batteryFilter" class="filter-select" aria-label="Battery health filter">
+          <option value="0" id="optBattAll"></option>
+          <option value="90" id="optBatt90"></option>
+          <option value="85" id="optBatt85"></option>
+        </select>
+        <select id="sortFilter" class="filter-select" aria-label="Sort inventory">
+          <option value="featured" id="optSortFeatured"></option>
+          <option value="price-asc" id="optSortPriceAsc"></option>
+          <option value="price-desc" id="optSortPriceDesc"></option>
+          <option value="battery-desc" id="optSortBatteryDesc"></option>
         </select>
       </div>
+    </div>
 
-      <div class="field"><label id="lPay">طريقة الدفع المفضلة *</label></div>
-      <div class="pay-choice">
-        <div class="pay-card active" id="pcDeposit" onclick="pickPayMode('deposit')">
-          <strong>🔒 <span data-ar="عربون 500 ج.م (InstaPay / فودافون كاش) + الباقي عند المعاينة" data-zh="付 500 埃镑定金锁机（InstaPay/Vodafone Cash）+ 验机满意付尾款" data-en="500 EGP Deposit (InstaPay/Vodafone Cash) + Balance on Inspection">عربون 500 ج.م (InstaPay / فودافون كاش) + الباقي عند المعاينة</span></strong>
-        </div>
-        <div class="pay-card" id="pcValu" onclick="pickPayMode('valu')">
-          <strong>💳 <span data-ar="تقسيط عبر valU / Sympl / فيزا بنك" data-zh="埃及分期支付（valU / Sympl / 信用卡分期）" data-en="Installments via valU / Sympl / Bank Card">تقسيط عبر valU / Sympl / فيزا بنك</span></strong>
-        </div>
+    <div class="grid" id="catalogGrid"></div>
+
+    <section class="qc-section">
+      <h2 id="tQcTitle"></h2>
+      <div class="qc-grid" id="qcGrid"></div>
+    </section>
+  </main>
+
+  <footer class="trust-footer" id="trustFooter">
+    <div class="footer-inner">
+      <div class="footer-col">
+        <h3 id="fWarrantyTitle"></h3>
+        <p id="fWarrantyBody"></p>
       </div>
+      <div class="footer-col">
+        <h3 id="fPickupTitle"></h3>
+        <p id="fPickupAddress"></p>
+        <p id="fWorkingHours"></p>
+      </div>
+      <div class="footer-col">
+        <h3 id="fPaymentTitle"></h3>
+        <p id="fPaymentBody"></p>
+      </div>
+    </div>
+  </footer>
 
-      <button type="submit" class="btn-buy" style="width:100%;padding:12px;" id="mSubmitBtn">✅ تأكيد حجز الجهاز وإرسال فيديو الفحص</button>
-    </form>
+  <div class="modal-mask" id="orderMask" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+      <div class="modal-header">
+        <h2 id="mTitle"></h2>
+        <button type="button" class="modal-close" id="closeOrderBtn" data-close-modal aria-label="Close">✕</button>
+      </div>
+      <div id="mDeviceBox" class="device-summary"></div>
 
-    <div class="wa-preview" id="waPreview"></div>
+      <form id="reserveForm" novalidate>
+        <div class="field">
+          <label for="oName" id="lName"></label>
+          <input id="oName" name="name" autocomplete="name" required />
+        </div>
+        <div class="field">
+          <label for="oPhone" id="lPhone"></label>
+          <input id="oPhone" name="phone" type="tel" autocomplete="tel" required />
+        </div>
+        <div class="field">
+          <label for="oDelivery" id="lCity"></label>
+          <select id="oDelivery" name="delivery">
+            <option value="cairo" id="optDelCairo"></option>
+            <option value="bosta" id="optDelBosta"></option>
+          </select>
+        </div>
+
+        <div class="field"><label id="lPay"></label></div>
+        <div class="pay-choice" role="radiogroup" aria-labelledby="lPay">
+          <button type="button" class="pay-card active" id="pcDeposit" role="radio" aria-checked="true">
+            <span id="payDepositText"></span>
+          </button>
+          <button type="button" class="pay-card" id="pcValu" role="radio" aria-checked="false">
+            <span id="payValuText"></span>
+          </button>
+        </div>
+
+        <div id="formError" class="form-error" role="alert" aria-live="polite"></div>
+
+        <button type="submit" class="btn-buy" style="width:100%;padding:12px;" id="mSubmitBtn"></button>
+      </form>
+
+      <div class="wa-preview" id="waPreview" aria-live="polite"></div>
+    </div>
   </div>
-</div>
 
-<script>
-const INVENTORY = [
-  {
-    sku: 'IP15P-256-01',
-    series: 'iPhone 15 Pro',
-    titleAr: 'iPhone 15 Pro — 256GB تيتانيوم طبيعي',
-    titleZh: 'iPhone 15 Pro · 256GB 原色钛金属',
-    titleEn: 'iPhone 15 Pro — 256GB Natural Titanium',
-    colorHex: '#b7b2a6',
-    battery: 94,
-    gradeAr: 'كسر زيرو (A+)',
-    gradeZh: '准新成色 (A+)',
-    gradeEn: 'Like New (A+)',
-    ntra: true,
-    original: true,
-    priceEgp: 44500,
-    valuMonthly: 2450,
-  },
-  {
-    sku: 'IP14P-128-04',
-    series: 'iPhone 14 Pro',
-    titleAr: 'iPhone 14 Pro — 128GB بنفسجي داكن',
-    titleZh: 'iPhone 14 Pro · 128GB 暗紫色',
-    titleEn: 'iPhone 14 Pro — 128GB Deep Purple',
-    colorHex: '#594f63',
-    battery: 91,
-    gradeAr: 'كسر زيرو (A+)',
-    gradeZh: '准新成色 (A+)',
-    gradeEn: 'Like New (A+)',
-    ntra: true,
-    original: true,
-    priceEgp: 33900,
-    valuMonthly: 1860,
-  },
-  {
-    sku: 'IP13-128-09',
-    series: 'iPhone 13',
-    titleAr: 'iPhone 13 — 128GB ميدنايت',
-    titleZh: 'iPhone 13 · 128GB 午夜色',
-    titleEn: 'iPhone 13 — 128GB Midnight',
-    colorHex: '#1f2937',
-    battery: 89,
-    gradeAr: 'ممتاز (A)',
-    gradeZh: '极品成色 (A)',
-    gradeEn: 'Excellent (A)',
-    ntra: true,
-    original: true,
-    priceEgp: 22800,
-    valuMonthly: 1250,
-  },
-  {
-    sku: 'IP13PM-256-12',
-    series: 'iPhone 13',
-    titleAr: 'iPhone 13 Pro Max — 256GB أزرق سييرا',
-    titleZh: 'iPhone 13 Pro Max · 256GB 远峰蓝',
-    titleEn: 'iPhone 13 Pro Max — 256GB Sierra Blue',
-    colorHex: '#7da2be',
-    battery: 87,
-    gradeAr: 'ممتاز (A)',
-    gradeZh: '极品成色 (A)',
-    gradeEn: 'Excellent (A)',
-    ntra: true,
-    original: true,
-    priceEgp: 31500,
-    valuMonthly: 1730,
-  },
-  {
-    sku: 'IP12-128-15',
-    series: 'iPhone 12',
-    titleAr: 'iPhone 12 — 128GB أبيض',
-    titleZh: 'iPhone 12 · 128GB 白色',
-    titleEn: 'iPhone 12 — 128GB White',
-    colorHex: '#e5e7eb',
-    battery: 86,
-    gradeAr: 'جيد جداً (B+)',
-    gradeZh: '95新实惠款 (B+)',
-    gradeEn: 'Very Good (B+)',
-    ntra: true,
-    original: true,
-    priceEgp: 15900,
-    valuMonthly: 880,
-  },
-];
-
-const MODELS = ['ALL', 'iPhone 15 Pro', 'iPhone 14 Pro', 'iPhone 13', 'iPhone 12'];
-let curLang = 'ar';
-let curModel = 'ALL';
-let curPayMode = 'deposit';
-let activeItem = null;
-
-const COPY = {
-  ar: {
-    topBar: '🇪🇬 جميع الأجهزة أصلية 100% · فحص 3uTools كامل · مسجل ضريبياً NTRA · ضمان استبدال 14 يوم',
-    heroTitle: 'آيفون مستعمل مضمون — جهاز بجهاز مع تقرير الفحص',
-    heroSub: 'كل جهاز له رقم SKU خاص، نسبة بطارية حقيقية، فحص 3uTools أخضر بالكامل، ومعاينة قبل الدفع في القاهرة والجيزة أو شحن عبر Bosta.',
-    pills: ['✓ مسجل NTRA (بدون جمارك)', '✓ بدون صيانة / شاشة أصلية', '✓ تقسيط valU / InstaPay / كاش'],
-    all: 'الكل',
-    batt: 'البطارية',
-    ntra: 'NTRA مسجل',
-    parts: 'الحالة',
-    partsVal: 'أصلي 100%',
-    lock: 'الشبكة',
-    lockVal: 'مفتوح رسمي',
-    egp: 'ج.م',
-    valu: (m) => `قسط valU من ${m.toLocaleString()} ج.م/شهر`,
-    btnWa: '💬 واتساب (فيديو الجهاز)',
-    btnBuy: '🔒 حجز ومعاينة',
-    qcTitle: 'ضمان الفحص الـ 6 نقاط قبل التسليم',
-    qcs: [
-      ['1. مسجل NTRA', 'يعمل على كل الشبكات المصرية بدون إيقاف بعد 90 يوم'],
-      ['2. فحص 3uTools', 'تقرير فحص أخضر 100% — شاشة وبطارية أصلية'],
-      ['3. Face ID و True Tone', 'تعمل بكفاءة 100% بدون أي تغيير'],
-      ['4. معاينة قبل الدفع', 'افحص الجهاز بنفسك قبل سداد باقي المبلغ'],
-      ['5. ضمان 14 يوم', 'استبدال فوري في حالة وجود أي عيب فني'],
-      ['6. فاتورة + سيريال', 'فاتورة مختومة برقم IMEI الخاص بجهازك'],
-    ],
-  },
-  zh: {
-    topBar: '🇪🇬 埃及现货严选二手 iPhone · 100% 原装无拆修 · 爱思全绿 · NTRA 已完税 · 14天质保',
-    heroTitle: '埃及严选二手 iPhone — 一机一码实拍验机',
-    heroSub: '每台现货独立 SKU，明牌标注真实电池健康度、爱思全绿验机报告与埃及 NTRA 完税状态；支持开罗/吉萨面交验机或 Bosta 保价快递。',
-    pills: ['✓ 埃及 NTRA 已完税（插卡不锁网）', '✓ 原装屏无拆修 / 爱思全绿', '✓ 支持 valU 分期 / InstaPay / 现金'],
-    all: '全部机型',
-    batt: '电池健康',
-    ntra: 'NTRA 税务',
-    parts: '拆修状态',
-    partsVal: '原装无拆修',
-    lock: '网络锁',
-    lockVal: '官方无锁',
-    egp: '埃镑',
-    valu: (m) => `valU 分期约 ${m.toLocaleString()} 埃镑/月`,
-    btnWa: '💬 WhatsApp 要实拍',
-    btnBuy: '🔒 预约验机 / 锁机',
-    qcTitle: '交付前 6 项硬核验机承诺（打消二手顾虑）',
-    qcs: [
-      ['1. NTRA 已完税', '已合规注册，埃及本地 SIM 卡长期正常使用不锁网'],
-      ['2. 爱思 3uTools 全绿', '每台附实机验机报告，原装屏幕与原装电池'],
-      ['3. Face ID & 原彩', '面容解锁、原彩显示、摄像头全功能实测正常'],
-      ['4. 先验机再付尾款', '开罗/吉萨支持当面验机，满意后再结清尾款'],
-      ['5. 14 天质保退换', '非人为硬件故障 14 天内直接退换'],
-      ['6. 附带 IMEI 质保单', '一机一单记录机身串号，售后可追溯'],
-    ],
-  },
-  en: {
-    topBar: '🇪🇬 Certified Used iPhones in Egypt · 100% Original Parts · 3uTools Green · NTRA Tax Paid · 14-Day Warranty',
-    heroTitle: 'Certified Used iPhones in Egypt — Unit-by-Unit Verified',
-    heroSub: 'Every phone has its own SKU, real battery health, 3uTools 100% green report, and NTRA tax clearance. Inspect in Cairo/Giza or Bosta insured shipping.',
-    pills: ['✓ NTRA Tax Paid (No 90-Day Lock)', '✓ Original Screen & No Repairs', '✓ valU / InstaPay / Cash'],
-    all: 'All Models',
-    batt: 'Battery',
-    ntra: 'NTRA Tax',
-    parts: 'Condition',
-    partsVal: '100% Original',
-    lock: 'Network',
-    lockVal: 'Factory Unlocked',
-    egp: 'EGP',
-    valu: (m) => `valU from ${m.toLocaleString()} EGP/mo`,
-    btnWa: '💬 WhatsApp Video',
-    btnBuy: '🔒 Reserve & Inspect',
-    qcTitle: '6-Point Inspection Guarantee Before Handover',
-    qcs: [
-      ['1. NTRA Registered', 'Works permanently on Vodafone, Orange, Etisalat & WE'],
-      ['2. 3uTools 100% Green', 'Verified original screen, motherboard & battery'],
-      ['3. Face ID & True Tone', 'Fully tested before listing'],
-      ['4. Inspect First', 'Check the exact device before paying final balance'],
-      ['5. 14-Day Warranty', 'Instant replacement for any hardware issue'],
-      ['6. IMEI Receipt', 'Official invoice with your exact device IMEI'],
-    ],
-  },
-};
-
-function setLang(lang) {
-  curLang = lang;
-  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
-  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  ['Ar', 'Zh', 'En'].forEach((k) => {
-    document.getElementById('l' + k).classList.toggle('active', k.toLowerCase() === lang);
-  });
-  const c = COPY[lang];
-  document.getElementById('tTopBar').textContent = c.topBar;
-  document.getElementById('tHeroTitle').textContent = c.heroTitle;
-  document.getElementById('tHeroSub').textContent = c.heroSub;
-  document.getElementById('tHeroPills').innerHTML = c.pills.map((p) => `<span class="hero-pill">${p}</span>`).join('');
-  document.getElementById('tQcTitle').textContent = c.qcTitle;
-  document.getElementById('qcGrid').innerHTML = c.qcs.map(([h, d]) => `<div class="qc-item"><strong>${h}</strong>${d}</div>`).join('');
-  document.querySelectorAll('[data-ar]').forEach((el) => {
-    el.textContent = el.dataset[lang] || el.dataset.ar;
-  });
-  renderFilters();
-  renderCatalog();
-}
-
-function renderFilters() {
-  const c = COPY[curLang];
-  document.getElementById('modelFilters').innerHTML = MODELS.map((m) => `
-    <button class="f-pill ${curModel === m ? 'active' : ''}" onclick="curModel='${m}';renderFilters();renderCatalog();">
-      ${m === 'ALL' ? c.all : m}
-    </button>
-  `).join('');
-}
-
-function phoneSvg(hex) {
-  return `<svg viewBox="0 0 120 150" height="132">
-    <rect x="26" y="10" width="68" height="130" rx="14" fill="${hex}" stroke="#334155" stroke-width="2.5"/>
-    <rect x="33" y="18" width="24" height="24" rx="6" fill="rgba(0,0,0,0.22)"/>
-    <circle cx="40" cy="25" r="4" fill="#0f172a"/><circle cx="50" cy="25" r="4" fill="#0f172a"/><circle cx="45" cy="35" r="4" fill="#0f172a"/>
-    <circle cx="60" cy="78" r="6" fill="rgba(255,255,255,0.25)"/>
-  </svg>`;
-}
-
-function renderCatalog() {
-  const c = COPY[curLang];
-  const minBatt = Number(document.getElementById('batteryFilter').value || 0);
-  const list = INVENTORY.filter((x) => (curModel === 'ALL' || x.series === curModel) && x.battery >= minBatt);
-
-  document.getElementById('catalogGrid').innerHTML = list.map((it) => {
-    const title = curLang === 'ar' ? it.titleAr : curLang === 'zh' ? it.titleZh : it.titleEn;
-    const grade = curLang === 'ar' ? it.gradeAr : curLang === 'zh' ? it.gradeZh : it.gradeEn;
-    return `
-      <div class="card">
-        <div class="phone-visual">
-          <span class="sku-tag">${it.sku}</span>
-          <span class="grade-tag">${grade}</span>
-          ${phoneSvg(it.colorHex)}
-        </div>
-        <h3 class="card-title">${title}</h3>
-        <div class="specs-grid">
-          <div class="spec-item"><span>🔋 ${c.batt}</span><strong class="spec-ok">${it.battery}%</strong></div>
-          <div class="spec-item"><span>🏛️ ${c.ntra}</span><strong class="spec-ok">✓ Paid</strong></div>
-          <div class="spec-item"><span>🛡️ ${c.parts}</span><strong>${c.partsVal}</strong></div>
-          <div class="spec-item"><span>📶 ${c.lock}</span><strong>${c.lockVal}</strong></div>
-        </div>
-        <div class="price-box">
-          <span class="price-egp">${it.priceEgp.toLocaleString()} ${c.egp}</span>
-          <span class="installment">${c.valu(it.valuMonthly)}</span>
-        </div>
-        <div class="card-actions">
-          <button class="btn-wa" onclick="askWhatsapp('${it.sku}')">${c.btnWa}</button>
-          <button class="btn-buy" onclick="openReserve('${it.sku}')">${c.btnBuy}</button>
-        </div>
+  <div class="modal-mask" id="detailMask" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+      <div class="modal-header">
+        <h2 id="dTitle"></h2>
+        <button type="button" class="modal-close" id="closeDetailBtn" data-close-modal aria-label="Close">✕</button>
       </div>
-    `;
-  }).join('');
-}
+      <div id="detailContent"></div>
+    </div>
+  </div>
 
-function askWhatsapp(sku) {
-  const it = INVENTORY.find((x) => x.sku === sku);
-  const msg = `مرحباً، أريد فيديو فحص 3uTools وصور حقيقية للجهاز ${it.titleAr} (SKU: ${it.sku} · بطارية ${it.battery}% · ${it.priceEgp} ج.م)`;
-  alert(`演示：点击直接调起 WhatsApp 发给客服：\n\n${msg}`);
-}
-
-function openReserve(sku) {
-  activeItem = INVENTORY.find((x) => x.sku === sku);
-  const title = curLang === 'ar' ? activeItem.titleAr : curLang === 'zh' ? activeItem.titleZh : activeItem.titleEn;
-  document.getElementById('mDeviceBox').innerHTML =
-    `<strong>${title}</strong><br/>SKU: <code>${activeItem.sku}</code> · 🔋 ${activeItem.battery}% · <strong>${activeItem.priceEgp.toLocaleString()} EGP</strong> · ✓ NTRA Paid`;
-  document.getElementById('waPreview').style.display = 'none';
-  document.getElementById('orderMask').classList.add('open');
-}
-
-function closeModal() { document.getElementById('orderMask').classList.remove('open'); }
-
-function pickPayMode(m) {
-  curPayMode = m;
-  document.getElementById('pcDeposit').classList.toggle('active', m === 'deposit');
-  document.getElementById('pcValu').classList.toggle('active', m === 'valu');
-}
-
-function submitReserve(e) {
-  e.preventDefault();
-  const name = document.getElementById('oName').value.trim();
-  const phone = document.getElementById('oPhone').value.trim();
-  const box = document.getElementById('waPreview');
-  box.style.display = 'block';
-  box.innerHTML =
-    `<strong>✅ 锁机成功（模拟发往 WhatsApp 客服确认）：</strong><br/>` +
-    `客户：${name}（${phone}）<br/>` +
-    `锁定机器：${activeItem.sku}（电池 ${activeItem.battery}% · ${activeItem.priceEgp.toLocaleString()} EGP）<br/>` +
-    `付款方式：${curPayMode === 'deposit' ? '500 EGP InstaPay/Vodafone Cash 定金 + 验机付尾款' : 'valU / Sympl 分期办理'}`;
-}
-
-setLang('ar');
-</script>
+  <script type="module" src="./src/app.js"></script>
 </body>
 </html>

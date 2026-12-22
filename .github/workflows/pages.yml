@@ -1,34 +1,70 @@
-name: Deploy to GitHub Pages
+name: Verify and Deploy Storefront
 
 on:
+  pull_request:
+    branches: ["main"]
   push:
     branches: ["main"]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
 concurrency:
-  group: "pages"
+  group: "pages-${{ github.ref }}"
   cancel-in-progress: false
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Run unit tests
+        run: npm test
+      - name: Build static dist
+        run: npm run build
+      - name: Check placeholder store credentials
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const cfg = JSON.parse(fs.readFileSync("config/store.json", "utf8"));
+            if (cfg.isPlaceholder) {
+              console.log("::warning file=config/store.json::Store credentials in config/store.json are placeholders (isPlaceholder=true). Replace whatsappNumber, instapayIpa, and vodafoneCashNumber before production launch.");
+            }
+          '
+      - name: Verify built UI in headless Chrome
+        run: npm run verify:ui -- --dir dist
+
   deploy:
+    needs: verify
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/checkout@v7
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
         with:
-          path: "."
+          node-version: "24"
+      - name: Build static dist
+        run: npm run build
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+      - name: Upload dist artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: "dist"
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
