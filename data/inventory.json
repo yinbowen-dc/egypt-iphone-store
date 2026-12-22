@@ -1,0 +1,202 @@
+[
+  {
+    "sku": "IP15P-256-01",
+    "series": "iPhone 15 Pro",
+    "title": {
+      "ar": "iPhone 15 Pro — 256GB تيتانيوم طبيعي",
+      "zh": "iPhone 15 Pro · 256GB 原色钛金属",
+      "en": "iPhone 15 Pro — 256GB Natural Titanium"
+    },
+    "colorHex": "#b7b2a6",
+    "storageGb": 256,
+    "battery": 94,
+    "batteryCycles": 142,
+    "imeiLast4": "8421",
+    "grade": {
+      "ar": "كسر زيرو (A+)",
+      "zh": "准新成色 (A+)",
+      "en": "Like New (A+)"
+    },
+    "ntra": true,
+    "original": true,
+    "factoryUnlocked": true,
+    "status": "available",
+    "priceEgp": 44500,
+    "valuMonthly": 2450,
+    "cosmeticNotes": {
+      "ar": "إطار التيتانيوم نظيف تماماً بدون خدوش، الشاشة والظهر خاليان من العلامات.",
+      "zh": "钛金属边框无磕碰划痕，屏幕与后盖均无肉眼可见使用痕迹。",
+      "en": "Clean titanium frame with zero dents; screen and back glass show no visible marks."
+    },
+    "inspection": {
+      "score3uTools": 100,
+      "faceId": true,
+      "trueTone": true,
+      "screenOriginal": true,
+      "batteryOriginal": true,
+      "cameraOriginal": true,
+      "checkedAt": "2026-12-20"
+    },
+    "images": []
+  },
+  {
+    "sku": "IP14P-128-04",
+    "series": "iPhone 14 Pro",
+    "title": {
+      "ar": "iPhone 14 Pro — 128GB بنفسجي داكن",
+      "zh": "iPhone 14 Pro · 128GB 暗紫色",
+      "en": "iPhone 14 Pro — 128GB Deep Purple"
+    },
+    "colorHex": "#594f63",
+    "storageGb": 128,
+    "battery": 91,
+    "batteryCycles": 218,
+    "imeiLast4": "3194",
+    "grade": {
+      "ar": "كسر زيرو (A+)",
+      "zh": "准新成色 (A+)",
+      "en": "Like New (A+)"
+    },
+    "ntra": true,
+    "original": true,
+    "factoryUnlocked": true,
+    "status": "available",
+    "priceEgp": 33900,
+    "valuMonthly": 1860,
+    "cosmeticNotes": {
+      "ar": "حالة ممتازة جداً مع خدش دقيق غير ملحوظ قرب منفذ الشحن.",
+      "zh": "整体成色极佳，充电口边缘有极轻微细纹，亮屏不可见。",
+      "en": "Mint overall condition with a faint hairline mark near the charging port."
+    },
+    "inspection": {
+      "score3uTools": 100,
+      "faceId": true,
+      "trueTone": true,
+      "screenOriginal": true,
+      "batteryOriginal": true,
+      "cameraOriginal": true,
+      "checkedAt": "2026-12-20"
+    },
+    "images": []
+  },
+  {
+    "sku": "IP13-128-09",
+    "series": "iPhone 13",
+    "title": {
+      "ar": "iPhone 13 — 128GB ميدنايت",
+      "zh": "iPhone 13 · 128GB 午夜色",
+      "en": "iPhone 13 — 128GB Midnight"
+    },
+    "colorHex": "#1f2937",
+    "storageGb": 128,
+    "battery": 89,
+    "batteryCycles": 286,
+    "imeiLast4": "6052",
+    "grade": {
+      "ar": "ممتاز (A)",
+      "zh": "极品成色 (A)",
+      "en": "Excellent (A)"
+    },
+    "ntra": true,
+    "original": true,
+    "factoryUnlocked": true,
+    "status": "available",
+    "priceEgp": 22800,
+    "valuMonthly": 1250,
+    "cosmeticNotes": {
+      "ar": "آثار استخدام خفيفة جداً على الإطار، الشاشة أصلية بدون خدوش واضحة.",
+      "zh": "边框有轻微正常佩戴痕迹，原装屏幕无明显划痕。",
+      "en": "Light everyday wear on the aluminum frame; original display is clean."
+    },
+    "inspection": {
+      "score3uTools": 100,
+      "faceId": true,
+      "trueTone": true,
+      "screenOriginal": true,
+      "batteryOriginal": true,
+      "cameraOriginal": true,
+      "checkedAt": "2026-12-19"
+    },
+    "images": []
+  },
+  {
+    "sku": "IP13PM-256-12",
+    "series": "iPhone 13 Pro Max",
+    "title": {
+      "ar": "iPhone 13 Pro Max — 256GB أزرق سييرا",
+      "zh": "iPhone 13 Pro Max · 256GB 远峰蓝",
+      "en": "iPhone 13 Pro Max — 256GB Sierra Blue"
+    },
+    "colorHex": "#7da2be",
+    "storageGb": 256,
+    "battery": 87,
+    "batteryCycles": 334,
+    "imeiLast4": "7748",
+    "grade": {
+      "ar": "ممتاز (A)",
+      "zh": "极品成色 (A)",
+      "en": "Excellent (A)"
+    },
+    "ntra": true,
+    "original": true,
+    "factoryUnlocked": true,
+    "status": "available",
+    "priceEgp": 31500,
+    "valuMonthly": 1730,
+    "cosmeticNotes": {
+      "ar": "هيكل فولاذي لامع بحالة ممتازة، كاميرا نظيفة تماماً وبدون غبار داخلي.",
+      "zh": "不锈钢边框成色良好，三摄镜片通透无灰无划痕。",
+      "en": "Stainless steel rails in clean condition; camera lenses clear with zero dust."
+    },
+    "inspection": {
+      "score3uTools": 100,
+      "faceId": true,
+      "trueTone": true,
+      "screenOriginal": true,
+      "batteryOriginal": true,
+      "cameraOriginal": true,
+      "checkedAt": "2026-12-19"
+    },
+    "images": []
+  },
+  {
+    "sku": "IP12-128-15",
+    "series": "iPhone 12",
+    "title": {
+      "ar": "iPhone 12 — 128GB أبيض",
+      "zh": "iPhone 12 · 128GB 白色",
+      "en": "iPhone 12 — 128GB White"
+    },
+    "colorHex": "#e5e7eb",
+    "storageGb": 128,
+    "battery": 86,
+    "batteryCycles": 391,
+    "imeiLast4": "1903",
+    "grade": {
+      "ar": "جيد جداً (B+)",
+      "zh": "95新实惠款 (B+)",
+      "en": "Very Good (B+)"
+    },
+    "ntra": true,
+    "original": true,
+    "factoryUnlocked": true,
+    "status": "available",
+    "priceEgp": 15900,
+    "valuMonthly": 880,
+    "cosmeticNotes": {
+      "ar": "خدوش سطحية بسيطة على الإطار الجانبي، الجهاز لم يُفتح أبداً وجميع القطع أصلية.",
+      "zh": "侧面边框有少量正常使用痕迹，整机未拆修，原装屏幕与电池。",
+      "en": "Minor surface scuffs along the side rails; unopened device with all original parts."
+    },
+    "inspection": {
+      "score3uTools": 100,
+      "faceId": true,
+      "trueTone": true,
+      "screenOriginal": true,
+      "batteryOriginal": true,
+      "cameraOriginal": true,
+      "checkedAt": "2026-12-18"
+    },
+    "images": []
+  }
+]

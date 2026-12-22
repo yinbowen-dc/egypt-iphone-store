@@ -1,0 +1,20 @@
+{
+  "storeName": "CAIRO APPLE HUB",
+  "siteUrl": "https://yinbowen-dc.github.io/egypt-iphone-store/",
+  "whatsappNumber": "201000000000",
+  "instapayIpa": "cairoapplehub.placeholder@instapay",
+  "vodafoneCashNumber": "01000000000",
+  "depositEgp": 500,
+  "warrantyDays": 14,
+  "pickupAddress": {
+    "ar": "مدينة نصر / المعادي / الشيخ زايد — المعاينة بالموعد المسبق (القاهرة والجيزة)",
+    "zh": "开罗纳赛尔城 / 马阿迪 / 吉萨谢赫扎耶德（预约当面验机自提）",
+    "en": "Nasr City / Maadi / Sheikh Zayed — By-appointment inspection & pickup (Cairo & Giza)"
+  },
+  "workingHours": {
+    "ar": "يومياً 12:00 ظهراً – 10:00 مساءً بتوقيت القاهرة",
+    "zh": "每日开罗时间 12:00 – 22:00",
+    "en": "Daily 12:00 PM – 10:00 PM Cairo Time"
+  },
+  "isPlaceholder": true
+}

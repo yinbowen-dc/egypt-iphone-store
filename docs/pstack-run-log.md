@@ -34,9 +34,19 @@ Goal: upgrade `shopify-storefront-demo` (`yinbowen-dc/egypt-iphone-store`) from 
   - Newly passing: `no-operator-anno-leak` (`anno=0, annoBtn=0, showAnnoClass=false`), `dom-xss-protection` (`xssFired=false, injectedImgs=0, literalPayload=true`), `zero-runtime-and-network-errors` (`consoleErrors=0, pageErrors=0, failedRequests=0`).
   - `whatsapp-real-link-no-alert` now records `dialogs=0` (alert removed; real `https://wa.me/` link scheduled for Unit 4).
 
+### Unit 2: Extract data schema, store config, and pure domain logic
+
+- Extracted `data/inventory.json`, `config/store.json`, `src/i18n.js`, `src/domain.js`, `src/styles.css`, and `src/app.js`; updated `index.html` to load modular CSS and ES module entry point.
+- Fixed `IP13PM-256-12` series to `iPhone 13 Pro Max`, added `storageGb`, `batteryCycles`, `imeiLast4`, localized `cosmeticNotes`, `status`, `inspection`, and `images[]`; wired `ntra` and `original` flags dynamically into card rendering.
+- Kept `isPlaceholder: true` in `config/store.json` with configurable WhatsApp, InstaPay, Vodafone Cash, pickup address, and deposit fields.
+- Added unit tests in `test/domain.test.mjs` and `test/data.test.mjs` covering schema validation, filtering/sorting/search, Egyptian mobile normalization, deterministic reservation IDs, WhatsApp URL assembly, and i18n key parity across `ar`, `zh`, and `en`.
+- `npm test`: **14/14 passed** (`0` failures).
+- `npm run verify:ui`: **11/20 passed, 9 failed** (`trilingual-localization-ar` now green, `rawPaid=false`, `series13PM=true`).
+
 ## Decision trail
 
 | Timestamp (UTC) | Unit | Decision | Reason | Evidence | Result |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-22T10:19:45Z | Unit 0 | Built zero-dependency CDP verifier using Node built-in `WebSocket` and `fetch`, preferring `chrome-headless-shell` on macOS and `google-chrome` on Linux. | Avoids heavy browser-framework installs, fixes macOS Chrome 159 headless `Page.navigate` stall, and works in GitHub Actions `ubuntu-latest`. | `scripts/verify-ui.mjs`, `scripts/dev-server.mjs`, `test/dev-server.test.mjs` | Baseline captured: `npm test` 2/2 pass, `verify:ui` 7/20 pass (13 expected fails) |
 | 2026-12-22T10:21:05Z | Unit 1 | Removed `.anno` blocks, `.anno-btn`, `show-anno`, and `window.alert()`; introduced tested `escapeHtml` and `textContent` DOM rendering for reservation output. | Subtract demo dead weight and neutralize DOM XSS before extracting data and domain modules. | `index.html`, `src/domain.js`, `test/domain.test.mjs` | `npm test` 3/3 pass, `verify:ui` 10/20 pass (`no-operator-anno-leak`, `dom-xss-protection`, `zero-runtime-and-network-errors` green) |
+| 2026-12-22T10:23:58Z | Unit 2 | Extracted `data/inventory.json`, `config/store.json` (`isPlaceholder: true`), `src/i18n.js`, `src/domain.js`, `src/styles.css`, and `src/app.js`. | Separate boundary data and pure domain logic from DOM shell so schema, phone validation, and URL builders are unit tested. | `data/inventory.json`, `config/store.json`, `src/domain.js`, `test/domain.test.mjs`, `test/data.test.mjs` | `npm test` 14/14 pass, `verify:ui` 11/20 pass (`series13PM=true`) |
