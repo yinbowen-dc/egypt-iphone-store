@@ -25,8 +25,18 @@ Goal: upgrade `shopify-storefront-demo` (`yinbowen-dc/egypt-iphone-store`) from 
   - `FAIL zero-runtime-and-network-errors`: `consoleErrors=0, pageErrors=0, failedRequests=1` (from XSS `<img src=x>` fetch)
   - Passing baseline checks (7): `query-lang-dir-ar`, and all 6 `no-overflow-{desktop,mobile}-{ar,zh,en}` checks.
 
+### Unit 1: Subtract demo dead weight and fix DOM XSS
+
+- Removed `.anno`, `.anno-btn`, `body.show-anno`, and the `window.alert()` stub from `index.html`.
+- Added `escapeHtml` in `src/domain.js` with unit coverage in `test/domain.test.mjs`, and replaced raw `innerHTML` user interpolation in `submitReserve` and `openReserve` with DOM `textContent` construction.
+- `npm test`: **3/3 passed**.
+- `npm run verify:ui`: **10/20 passed, 10 failed** (up from 7/20).
+  - Newly passing: `no-operator-anno-leak` (`anno=0, annoBtn=0, showAnnoClass=false`), `dom-xss-protection` (`xssFired=false, injectedImgs=0, literalPayload=true`), `zero-runtime-and-network-errors` (`consoleErrors=0, pageErrors=0, failedRequests=0`).
+  - `whatsapp-real-link-no-alert` now records `dialogs=0` (alert removed; real `https://wa.me/` link scheduled for Unit 4).
+
 ## Decision trail
 
 | Timestamp (UTC) | Unit | Decision | Reason | Evidence | Result |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-22T10:19:45Z | Unit 0 | Built zero-dependency CDP verifier using Node built-in `WebSocket` and `fetch`, preferring `chrome-headless-shell` on macOS and `google-chrome` on Linux. | Avoids heavy browser-framework installs, fixes macOS Chrome 159 headless `Page.navigate` stall, and works in GitHub Actions `ubuntu-latest`. | `scripts/verify-ui.mjs`, `scripts/dev-server.mjs`, `test/dev-server.test.mjs` | Baseline captured: `npm test` 2/2 pass, `verify:ui` 7/20 pass (13 expected fails) |
+| 2026-12-22T10:21:05Z | Unit 1 | Removed `.anno` blocks, `.anno-btn`, `show-anno`, and `window.alert()`; introduced tested `escapeHtml` and `textContent` DOM rendering for reservation output. | Subtract demo dead weight and neutralize DOM XSS before extracting data and domain modules. | `index.html`, `src/domain.js`, `test/domain.test.mjs` | `npm test` 3/3 pass, `verify:ui` 10/20 pass (`no-operator-anno-leak`, `dom-xss-protection`, `zero-runtime-and-network-errors` green) |

@@ -29,13 +29,6 @@
   button, input, select { font: inherit; }
   button { cursor: pointer; }
 
-  .anno {
-    display: none; direction: ltr; text-align: left;
-    background: #fef3c7; color: #92400e; border: 1px dashed #d97706;
-    font-size: 12.5px; font-weight: 700; padding: 7px 12px; border-radius: 8px; margin-bottom: 12px;
-  }
-  body.show-anno .anno { display: block; }
-
   .top-bar {
     background: #0f172a; color: #f8fafc; text-align: center;
     font-size: 12.5px; padding: 8px 14px; font-weight: 600;
@@ -58,11 +51,6 @@
     padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
   }
   .lang-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
-  .anno-btn {
-    border: 1px solid #f59e0b; background: #fffbeb; color: #b45309;
-    padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
-  }
-  body.show-anno .anno-btn { background: #f59e0b; color: #fff; }
 
   .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 80px; }
 
@@ -178,7 +166,7 @@
   }
 </style>
 </head>
-<body class="show-anno">
+<body>
 
 <div class="top-bar" id="tTopBar">
   🇪🇬 جميع الأجهزة أصلية 100% · فحص 3uTools كامل · مسجل ضريبياً NTRA · ضمان استبدال 14 يوم
@@ -191,14 +179,11 @@
       <button class="lang-btn active" id="lAr" onclick="setLang('ar')">🇪🇬 العربية</button>
       <button class="lang-btn" id="lZh" onclick="setLang('zh')">🇨🇳 中文</button>
       <button class="lang-btn" id="lEn" onclick="setLang('en')">🇬🇧 EN</button>
-      <button class="anno-btn" onclick="document.body.classList.toggle('show-anno')">🔎 开关运营逻辑标注</button>
     </div>
   </div>
 </header>
 
 <div class="wrap">
-  <div class="anno">📱 埃及二手 iPhone 独立站核心逻辑 1：高客单价非标品（1.5万~5万埃镑），买家最怕 3 件事——① 翻新拆修 ② 埃及 NTRA 未缴税 90 天锁网 ③ 电池虚标。所以首屏和每台机子必须明牌写死「电池% + 无拆修 3uTools 全绿 + NTRA 已完税 + 一机一码 SKU」！</div>
-
   <section class="hero">
     <div>
       <h1 id="tHeroTitle">آيفون مستعمل مضمون — جهاز بجهاز مع تقرير الفحص</h1>
@@ -211,8 +196,6 @@
     </div>
   </section>
 
-  <!-- Filter Bar -->
-  <div class="anno">📱 核心逻辑 2：按机型 + 电池健康度快速筛，帮用户 10 秒挑到具体那一台现货机（每台独立库存，售出即下架）</div>
   <div class="filter-bar">
     <div class="filter-group" id="modelFilters"></div>
     <div class="filter-group">
@@ -224,8 +207,6 @@
     </div>
   </div>
 
-  <!-- Live Inventory Grid -->
-  <div class="anno">📱 核心逻辑 3：高客单二手手机 70% 在 WhatsApp 聊 3 句成交！每台卡片提供双入口：①「WhatsApp 锁机」（自动带上 SKU+电池+价格直接问实拍视频）②「预约验机/定金锁机」（收 500 埃镑 InstaPay/Vodafone Cash 定金防放鸽子，验机满意再付尾款或走 valU 分期）</div>
   <div class="grid" id="catalogGrid"></div>
 
   <!-- 6-Point Inspection Trust -->
@@ -278,7 +259,9 @@
   </div>
 </div>
 
-<script>
+<script type="module">
+import { escapeHtml } from './src/domain.js';
+
 const INVENTORY = [
   {
     sku: 'IP15P-256-01',
@@ -460,9 +443,9 @@ function setLang(lang) {
   document.getElementById('tTopBar').textContent = c.topBar;
   document.getElementById('tHeroTitle').textContent = c.heroTitle;
   document.getElementById('tHeroSub').textContent = c.heroSub;
-  document.getElementById('tHeroPills').innerHTML = c.pills.map((p) => `<span class="hero-pill">${p}</span>`).join('');
+  document.getElementById('tHeroPills').innerHTML = c.pills.map((p) => `<span class="hero-pill">${escapeHtml(p)}</span>`).join('');
   document.getElementById('tQcTitle').textContent = c.qcTitle;
-  document.getElementById('qcGrid').innerHTML = c.qcs.map(([h, d]) => `<div class="qc-item"><strong>${h}</strong>${d}</div>`).join('');
+  document.getElementById('qcGrid').innerHTML = c.qcs.map(([h, d]) => `<div class="qc-item"><strong>${escapeHtml(h)}</strong>${escapeHtml(d)}</div>`).join('');
   document.querySelectorAll('[data-ar]').forEach((el) => {
     el.textContent = el.dataset[lang] || el.dataset.ar;
   });
@@ -473,15 +456,22 @@ function setLang(lang) {
 function renderFilters() {
   const c = COPY[curLang];
   document.getElementById('modelFilters').innerHTML = MODELS.map((m) => `
-    <button class="f-pill ${curModel === m ? 'active' : ''}" onclick="curModel='${m}';renderFilters();renderCatalog();">
-      ${m === 'ALL' ? c.all : m}
+    <button class="f-pill ${curModel === m ? 'active' : ''}" onclick="setModel('${escapeHtml(m)}')">
+      ${escapeHtml(m === 'ALL' ? c.all : m)}
     </button>
   `).join('');
 }
 
+function setModel(model) {
+  curModel = model;
+  renderFilters();
+  renderCatalog();
+}
+
 function phoneSvg(hex) {
+  const safeHex = /^#[0-9a-fA-F]{3,8}$/.test(hex) ? hex : '#cbd5e1';
   return `<svg viewBox="0 0 120 150" height="132">
-    <rect x="26" y="10" width="68" height="130" rx="14" fill="${hex}" stroke="#334155" stroke-width="2.5"/>
+    <rect x="26" y="10" width="68" height="130" rx="14" fill="${safeHex}" stroke="#334155" stroke-width="2.5"/>
     <rect x="33" y="18" width="24" height="24" rx="6" fill="rgba(0,0,0,0.22)"/>
     <circle cx="40" cy="25" r="4" fill="#0f172a"/><circle cx="50" cy="25" r="4" fill="#0f172a"/><circle cx="45" cy="35" r="4" fill="#0f172a"/>
     <circle cx="60" cy="78" r="6" fill="rgba(255,255,255,0.25)"/>
@@ -499,41 +489,53 @@ function renderCatalog() {
     return `
       <div class="card">
         <div class="phone-visual">
-          <span class="sku-tag">${it.sku}</span>
-          <span class="grade-tag">${grade}</span>
+          <span class="sku-tag">${escapeHtml(it.sku)}</span>
+          <span class="grade-tag">${escapeHtml(grade)}</span>
           ${phoneSvg(it.colorHex)}
         </div>
-        <h3 class="card-title">${title}</h3>
+        <h3 class="card-title">${escapeHtml(title)}</h3>
         <div class="specs-grid">
-          <div class="spec-item"><span>🔋 ${c.batt}</span><strong class="spec-ok">${it.battery}%</strong></div>
-          <div class="spec-item"><span>🏛️ ${c.ntra}</span><strong class="spec-ok">✓ Paid</strong></div>
-          <div class="spec-item"><span>🛡️ ${c.parts}</span><strong>${c.partsVal}</strong></div>
-          <div class="spec-item"><span>📶 ${c.lock}</span><strong>${c.lockVal}</strong></div>
+          <div class="spec-item"><span>🔋 ${escapeHtml(c.batt)}</span><strong class="spec-ok">${escapeHtml(it.battery)}%</strong></div>
+          <div class="spec-item"><span>🏛️ ${escapeHtml(c.ntra)}</span><strong class="spec-ok">✓ Paid</strong></div>
+          <div class="spec-item"><span>🛡️ ${escapeHtml(c.parts)}</span><strong>${escapeHtml(c.partsVal)}</strong></div>
+          <div class="spec-item"><span>📶 ${escapeHtml(c.lock)}</span><strong>${escapeHtml(c.lockVal)}</strong></div>
         </div>
         <div class="price-box">
-          <span class="price-egp">${it.priceEgp.toLocaleString()} ${c.egp}</span>
-          <span class="installment">${c.valu(it.valuMonthly)}</span>
+          <span class="price-egp">${escapeHtml(it.priceEgp.toLocaleString())} ${escapeHtml(c.egp)}</span>
+          <span class="installment">${escapeHtml(c.valu(it.valuMonthly))}</span>
         </div>
         <div class="card-actions">
-          <button class="btn-wa" onclick="askWhatsapp('${it.sku}')">${c.btnWa}</button>
-          <button class="btn-buy" onclick="openReserve('${it.sku}')">${c.btnBuy}</button>
+          <button class="btn-wa" type="button" onclick="openReserve('${escapeHtml(it.sku)}')">${escapeHtml(c.btnWa)}</button>
+          <button class="btn-buy" type="button" onclick="openReserve('${escapeHtml(it.sku)}')">${escapeHtml(c.btnBuy)}</button>
         </div>
       </div>
     `;
   }).join('');
 }
 
-function askWhatsapp(sku) {
-  const it = INVENTORY.find((x) => x.sku === sku);
-  const msg = `مرحباً، أريد فيديو فحص 3uTools وصور حقيقية للجهاز ${it.titleAr} (SKU: ${it.sku} · بطارية ${it.battery}% · ${it.priceEgp} ج.م)`;
-  alert(`演示：点击直接调起 WhatsApp 发给客服：\n\n${msg}`);
-}
-
 function openReserve(sku) {
   activeItem = INVENTORY.find((x) => x.sku === sku);
+  if (!activeItem) return;
   const title = curLang === 'ar' ? activeItem.titleAr : curLang === 'zh' ? activeItem.titleZh : activeItem.titleEn;
-  document.getElementById('mDeviceBox').innerHTML =
-    `<strong>${title}</strong><br/>SKU: <code>${activeItem.sku}</code> · 🔋 ${activeItem.battery}% · <strong>${activeItem.priceEgp.toLocaleString()} EGP</strong> · ✓ NTRA Paid`;
+  const box = document.getElementById('mDeviceBox');
+  box.textContent = '';
+  const strongTitle = document.createElement('strong');
+  strongTitle.textContent = title;
+  box.append(
+    strongTitle,
+    document.createElement('br'),
+    document.createTextNode('SKU: ')
+  );
+  const code = document.createElement('code');
+  code.textContent = activeItem.sku;
+  const priceStrong = document.createElement('strong');
+  priceStrong.textContent = `${activeItem.priceEgp.toLocaleString()} EGP`;
+  box.append(
+    code,
+    document.createTextNode(` · ${activeItem.battery}% · `),
+    priceStrong,
+    document.createTextNode(' · NTRA')
+  );
   document.getElementById('waPreview').style.display = 'none';
   document.getElementById('orderMask').classList.add('open');
 }
@@ -548,16 +550,31 @@ function pickPayMode(m) {
 
 function submitReserve(e) {
   e.preventDefault();
+  if (!activeItem) return;
   const name = document.getElementById('oName').value.trim();
   const phone = document.getElementById('oPhone').value.trim();
   const box = document.getElementById('waPreview');
+  box.textContent = '';
   box.style.display = 'block';
-  box.innerHTML =
-    `<strong>✅ 锁机成功（模拟发往 WhatsApp 客服确认）：</strong><br/>` +
-    `客户：${name}（${phone}）<br/>` +
-    `锁定机器：${activeItem.sku}（电池 ${activeItem.battery}% · ${activeItem.priceEgp.toLocaleString()} EGP）<br/>` +
-    `付款方式：${curPayMode === 'deposit' ? '500 EGP InstaPay/Vodafone Cash 定金 + 验机付尾款' : 'valU / Sympl 分期办理'}`;
+
+  const heading = document.createElement('strong');
+  heading.textContent = 'Reservation recorded';
+  const customerLine = document.createElement('div');
+  customerLine.textContent = `${name} (${phone})`;
+  const itemLine = document.createElement('div');
+  itemLine.textContent = `${activeItem.sku} · ${activeItem.battery}% · ${activeItem.priceEgp.toLocaleString()} EGP`;
+  const payLine = document.createElement('div');
+  payLine.textContent = curPayMode === 'deposit' ? '500 EGP Deposit (InstaPay / Vodafone Cash)' : 'valU / Sympl Installments';
+  box.append(heading, customerLine, itemLine, payLine);
 }
+
+window.setLang = setLang;
+window.setModel = setModel;
+window.renderCatalog = renderCatalog;
+window.openReserve = openReserve;
+window.closeModal = closeModal;
+window.pickPayMode = pickPayMode;
+window.submitReserve = submitReserve;
 
 setLang('ar');
 </script>
