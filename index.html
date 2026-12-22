@@ -32,13 +32,20 @@
     <div class="filter-bar">
       <div class="filter-row">
         <div class="filter-group" id="modelFilters" role="group" aria-label="Model filters"></div>
-        <div class="filter-group">
-          <select id="batteryFilter" class="filter-select" aria-label="Battery health filter">
-            <option value="0" id="optBattAll"></option>
-            <option value="90" id="optBatt90"></option>
-            <option value="85" id="optBatt85"></option>
-          </select>
-        </div>
+      </div>
+      <div class="filter-controls">
+        <input id="searchInput" class="search-input" type="search" aria-label="Search inventory" />
+        <select id="batteryFilter" class="filter-select" aria-label="Battery health filter">
+          <option value="0" id="optBattAll"></option>
+          <option value="90" id="optBatt90"></option>
+          <option value="85" id="optBatt85"></option>
+        </select>
+        <select id="sortFilter" class="filter-select" aria-label="Sort inventory">
+          <option value="featured" id="optSortFeatured"></option>
+          <option value="price-asc" id="optSortPriceAsc"></option>
+          <option value="price-desc" id="optSortPriceDesc"></option>
+          <option value="battery-desc" id="optSortBatteryDesc"></option>
+        </select>
       </div>
     </div>
 
@@ -91,6 +98,16 @@
       </form>
 
       <div class="wa-preview" id="waPreview" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="detailMask" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+      <div class="modal-header">
+        <h2 id="dTitle"></h2>
+        <button type="button" class="modal-close" id="closeDetailBtn" data-close-modal aria-label="Close">✕</button>
+      </div>
+      <div id="detailContent"></div>
     </div>
   </div>
 

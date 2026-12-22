@@ -54,6 +54,16 @@ Goal: upgrade `shopify-storefront-demo` (`yinbowen-dc/egypt-iphone-store`) from 
   - Newly passing: `query-lang-dir-zh`, `query-lang-dir-en`, `trilingual-localization-zh`, `trilingual-localization-en`, `a11y-dialog-radios-and-escape-close`.
   - Remaining 4 failures are the Unit 4 features (`whatsapp-real-link-no-alert`, `phone-validation-and-reservation-handoff`, `empty-filter-state-and-reset`, `sku-deep-link-and-series-integrity`).
 
+### Unit 4: Real conversion flow and per-SKU inspection detail view
+
+- Wired card and detail WhatsApp actions to real `https://wa.me/<digits>?text=...` links localized across `ar`, `zh`, and `en`, with one-click copy-message fallbacks.
+- Upgraded reservation modal with inline Egyptian mobile validation (`010/011/012/015` with optional `+20`/`20`/spaces/dashes), deterministic `CAH-*` reservation reference IDs, payment instructions from `config/store.json`, placeholder notice when `isPlaceholder: true`, and one-click WhatsApp confirmation handoff.
+- Added deep-linkable SKU detail dialog (`?sku=<id>`) showing 3uTools score, battery health, charge cycles, IMEI last 4, NTRA and original-part verification, cosmetic notes, photo gallery with SVG device fallback, and copyable unit link.
+- Added SKU/model search input, price and battery sorting, stock status badges (`available`/`reserved`/`sold`), and empty-filter state with one-click reset.
+- Extended `scripts/verify-ui.mjs` to validate WhatsApp URLs and reservation phone validation/handoff across all 3 locales (`ar`, `zh`, `en`).
+- `npm test`: **14/14 passed**.
+- `npm run verify:ui`: **20/20 passed, 0 failed** (up from 16/20).
+
 ## Decision trail
 
 | Timestamp (UTC) | Unit | Decision | Reason | Evidence | Result |
@@ -62,3 +72,4 @@ Goal: upgrade `shopify-storefront-demo` (`yinbowen-dc/egypt-iphone-store`) from 
 | 2026-12-22T10:21:05Z | Unit 1 | Removed `.anno` blocks, `.anno-btn`, `show-anno`, and `window.alert()`; introduced tested `escapeHtml` and `textContent` DOM rendering for reservation output. | Subtract demo dead weight and neutralize DOM XSS before extracting data and domain modules. | `index.html`, `src/domain.js`, `test/domain.test.mjs` | `npm test` 3/3 pass, `verify:ui` 10/20 pass (`no-operator-anno-leak`, `dom-xss-protection`, `zero-runtime-and-network-errors` green) |
 | 2026-12-22T10:23:58Z | Unit 2 | Extracted `data/inventory.json`, `config/store.json` (`isPlaceholder: true`), `src/i18n.js`, `src/domain.js`, `src/styles.css`, and `src/app.js`. | Separate boundary data and pure domain logic from DOM shell so schema, phone validation, and URL builders are unit tested. | `data/inventory.json`, `config/store.json`, `src/domain.js`, `test/domain.test.mjs`, `test/data.test.mjs` | `npm test` 14/14 pass, `verify:ui` 11/20 pass (`series13PM=true`) |
 | 2026-12-22T10:24:54Z | Unit 3 | Completed trilingual localization, `localStorage` + `?lang=` persistence, ARIA radiogroup buttons, dialog semantics, Escape close, and focus restoration. | Eliminate mixed-language modal leaks and bring interactive controls to accessible keyboard semantics across RTL and LTR. | `index.html`, `src/app.js` | `npm test` 14/14 pass, `verify:ui` 16/20 pass (zero mixed-language leaks, a11y green) |
+| 2026-12-22T10:26:36Z | Unit 4 | Wired real localized `wa.me` links, copy fallbacks, inline Egyptian phone validation, deterministic reservation refs, payment instructions, `?sku=` detail modal, search/sort/status badges, and empty-filter reset. | Replace prototype stubs with a complete WhatsApp and deposit/installment conversion loop and per-SKU inspection view. | `index.html`, `src/app.js`, `scripts/verify-ui.mjs` | `npm test` 14/14 pass, `verify:ui` 20/20 pass |

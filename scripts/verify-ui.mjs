@@ -529,55 +529,65 @@ try {
   );
 
   currentStep = 'whatsapp-check';
-  await navigateAndWait(cdp, `${server.baseUrl}/?lang=en`);
   jsDialogs.length = 0;
-  const waResult = await cdp.eval(`(() => {
-    const waEl = document.querySelector('#catalogGrid .card .btn-wa');
-    if (!waEl) return { found: false };
-    const tag = waEl.tagName;
-    const href = waEl.getAttribute('href') || '';
-    if (tag === 'BUTTON') setTimeout(() => waEl.click(), 0);
-    return { found: true, tag, href };
-  })()`);
-  await new Promise((r) => setTimeout(r, 250));
-  const waOk = waResult.found && /^https:\/\/wa\.me\/\d+\?text=/.test(waResult.href) && jsDialogs.length === 0;
+  const waChecks = [];
+  for (const loc of locales) {
+    await navigateAndWait(cdp, `${server.baseUrl}/?lang=${loc.code}`);
+    const waResult = await cdp.eval(`(() => {
+      const waEl = document.querySelector('#catalogGrid .card .btn-wa');
+      if (!waEl) return { found: false };
+      const tag = waEl.tagName;
+      const href = waEl.getAttribute('href') || '';
+      if (tag === 'BUTTON') setTimeout(() => waEl.click(), 0);
+      return { found: true, tag, href };
+    })()`);
+    await new Promise((r) => setTimeout(r, 100));
+    waChecks.push({ lang: loc.code, ...waResult });
+  }
+  const waOk =
+    jsDialogs.length === 0 &&
+    waChecks.every((w) => w.found && /^https:\/\/wa\.me\/\d+\?text=/.test(w.href));
   record(
     'whatsapp-real-link-no-alert',
     waOk,
-    `tag=${waResult.tag}, href=${waResult.href || 'none'}, dialogs=${jsDialogs.length}`
+    `checkedLocales=${waChecks.map((w) => `${w.lang}:${w.tag}`).join(',')}, dialogs=${jsDialogs.length}`
   );
 
   currentStep = 'phone-validation-check';
-  await navigateAndWait(cdp, `${server.baseUrl}/?lang=en`);
-  const phoneResult = await cdp.eval(`(() => {
-    const buyBtn = document.querySelector('#catalogGrid .card .btn-buy');
-    if (!buyBtn) return { found: false };
-    buyBtn.click();
-    const nameInput = document.getElementById('oName');
-    const phoneInput = document.getElementById('oPhone');
-    const form = document.querySelector('#orderMask form');
-    nameInput.value = 'Karim Hassan';
-    phoneInput.value = '12345';
-    form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-    const errEl = document.getElementById('formError');
-    const preview = document.getElementById('waPreview');
-    const blockedInvalid = Boolean(errEl && errEl.textContent.trim().length > 0 && getComputedStyle(preview).display === 'none');
+  const phoneChecks = [];
+  for (const loc of locales) {
+    await navigateAndWait(cdp, `${server.baseUrl}/?lang=${loc.code}`);
+    const phoneResult = await cdp.eval(`(() => {
+      const buyBtn = document.querySelector('#catalogGrid .card .btn-buy');
+      if (!buyBtn) return { found: false };
+      buyBtn.click();
+      const nameInput = document.getElementById('oName');
+      const phoneInput = document.getElementById('oPhone');
+      const form = document.querySelector('#orderMask form');
+      nameInput.value = 'Karim Hassan';
+      phoneInput.value = '12345';
+      form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      const errEl = document.getElementById('formError');
+      const preview = document.getElementById('waPreview');
+      const blockedInvalid = Boolean(errEl && errEl.textContent.trim().length > 0 && getComputedStyle(preview).display === 'none');
 
-    phoneInput.value = '+20 101-234-5678';
-    form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-    const waLink = preview ? preview.querySelector('a[href^="https://wa.me/"]') : null;
-    const refMatch = preview ? /CAH-[A-Z0-9-]+/.test(preview.textContent) : false;
-    return {
-      found: true,
-      blockedInvalid,
-      hasWaHandoff: Boolean(waLink),
-      hasRefId: refMatch,
-    };
-  })()`);
+      phoneInput.value = '+20 101-234-5678';
+      form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      const waLink = preview ? preview.querySelector('a[href^="https://wa.me/"]') : null;
+      const refMatch = preview ? /CAH-[A-Z0-9-]+/.test(preview.textContent) : false;
+      return {
+        found: true,
+        blockedInvalid,
+        hasWaHandoff: Boolean(waLink),
+        hasRefId: refMatch,
+      };
+    })()`);
+    phoneChecks.push({ lang: loc.code, ...phoneResult });
+  }
   record(
     'phone-validation-and-reservation-handoff',
-    Boolean(phoneResult.blockedInvalid && phoneResult.hasWaHandoff && phoneResult.hasRefId),
-    `blockedInvalid=${phoneResult.blockedInvalid}, hasWaHandoff=${phoneResult.hasWaHandoff}, hasRefId=${phoneResult.hasRefId}`
+    phoneChecks.every((p) => p.blockedInvalid && p.hasWaHandoff && p.hasRefId),
+    phoneChecks.map((p) => `${p.lang}(err=${p.blockedInvalid},wa=${p.hasWaHandoff},ref=${p.hasRefId})`).join(' ')
   );
 
   currentStep = 'empty-filter-check';
