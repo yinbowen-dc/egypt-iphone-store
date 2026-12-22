@@ -9,13 +9,12 @@ const OVERALL_TIMEOUT_MS = 60_000;
 const OP_TIMEOUT_MS = 10_000;
 
 const CHROME_CANDIDATES = [
-  process.env.CHROME_BIN,
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/usr/bin/google-chrome',
   '/usr/bin/google-chrome-stable',
   '/usr/bin/chromium',
   '/usr/bin/chromium-browser',
-].filter(Boolean);
+];
 
 async function findPlaywrightHeadlessShell() {
   const cacheDir = path.join(os.homedir(), 'Library', 'Caches', 'ms-playwright');

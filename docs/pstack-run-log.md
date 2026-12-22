@@ -73,6 +73,29 @@ Goal: upgrade `shopify-storefront-demo` (`yinbowen-dc/egypt-iphone-store`) from 
 - `npm run build`: exited 0, produced 10 production files and 5 JSON-LD `Product` entries, emitted placeholder warning for `isPlaceholder: true`.
 - `npm run verify:ui -- --dir dist`: **20/20 passed, 0 failed**.
 
+### Unit 6: CI workflow, cleanup, and PR verification
+
+- Updated `.github/workflows/pages.yml` with `verify` (`pull_request`, `push` to `main`, `workflow_dispatch`) and `deploy` (`push` to `main`, `workflow_dispatch`) jobs using Node 24 and current action majors (`checkout@v7`, `setup-node@v7`, `configure-pages@v6`, `upload-pages-artifact@v5`, `deploy-pages@v5`).
+- Added explicit `::warning::` annotation in CI when `config/store.json` has `isPlaceholder: true`, and configured `deploy` to publish `dist/` instead of `.`.
+- Audited all source, script, and test files for redundant comments (`0` comments found) and updated `README.md`.
+
+## Before vs after summary
+
+| Metric / Check | Baseline (Unit 0) | Final (`dist/`, Unit 6) |
+| --- | --- | --- |
+| `npm test` | 2/2 passed (server only) | 15/15 passed (server, domain, data, build) |
+| `npm run build` | Missing | Exits 0; 10 prod files + 5 JSON-LD `Product` entries |
+| `npm run verify:ui` total | 7/20 passed, 13 failed | 20/20 passed, 0 failed (`--dir dist`) |
+| Operator `.anno` leak | FAIL (`anno=3, annoBtn=1, showAnnoClass=true`) | PASS (`anno=0, annoBtn=0, showAnnoClass=false`) |
+| DOM XSS protection | FAIL (`xssFired=true, injectedImgs=1`) | PASS (`xssFired=false, injectedImgs=0, literalPayload=true`) |
+| WhatsApp inquiry links | FAIL (`window.alert` stub, `dialogs=1`) | PASS (`https://wa.me/` across `ar`/`zh`/`en`, `dialogs=0`) |
+| Trilingual localization (`ar`/`zh`/`en`) | FAIL (all 3 locales had mixed language + raw `Paid`) | PASS (all 3 locales clean, `?lang=` + `localStorage`) |
+| Phone validation & reservation handoff | FAIL (unvalidated, no ref ID or `wa.me` handoff) | PASS (all 3 locales block invalid phone, emit `CAH-*` ref + `wa.me` link) |
+| SKU deep link & series integrity | FAIL (`IP13PM-256-12` under `iPhone 13`, no detail view) | PASS (`?sku=IP13PM-256-12` opens 3uTools modal, `iPhone 13 Pro Max` series) |
+| Empty filter state & reset | FAIL (blank grid, no reset) | PASS (localized empty state + reset restores 5 cards) |
+| Accessibility & keyboard close | FAIL (clickable `div`, no `dialog` role, no Escape close) | PASS (`role="dialog"`, `role="radiogroup"`, Escape closes & restores focus) |
+| Runtime & network errors | FAIL (`failedRequests=1` from XSS `<img>`) | PASS (`consoleErrors=0, pageErrors=0, failedRequests=0`) |
+
 ## Decision trail
 
 | Timestamp (UTC) | Unit | Decision | Reason | Evidence | Result |
@@ -83,3 +106,4 @@ Goal: upgrade `shopify-storefront-demo` (`yinbowen-dc/egypt-iphone-store`) from 
 | 2026-12-22T10:24:54Z | Unit 3 | Completed trilingual localization, `localStorage` + `?lang=` persistence, ARIA radiogroup buttons, dialog semantics, Escape close, and focus restoration. | Eliminate mixed-language modal leaks and bring interactive controls to accessible keyboard semantics across RTL and LTR. | `index.html`, `src/app.js` | `npm test` 14/14 pass, `verify:ui` 16/20 pass (zero mixed-language leaks, a11y green) |
 | 2026-12-22T10:26:36Z | Unit 4 | Wired real localized `wa.me` links, copy fallbacks, inline Egyptian phone validation, deterministic reservation refs, payment instructions, `?sku=` detail modal, search/sort/status badges, and empty-filter reset. | Replace prototype stubs with a complete WhatsApp and deposit/installment conversion loop and per-SKU inspection view. | `index.html`, `src/app.js`, `scripts/verify-ui.mjs` | `npm test` 14/14 pass, `verify:ui` 20/20 pass |
 | 2026-12-22T10:27:56Z | Unit 5 | Added SEO/OG meta tags, `assets/favicon.svg`, 1200x630 `assets/og-card.png`, `robots.txt`, localized trust footer, and `scripts/build.mjs` with JSON-LD `Product` injection into clean `dist/`. | Give WhatsApp and search engines valid share previews and structured product data while keeping test/script/doc files out of deployed output. | `scripts/build.mjs`, `test/build.test.mjs`, `assets/og-card.png`, `index.html` | `npm test` 15/15 pass, `npm run build` exit 0, `verify:ui -- --dir dist` 20/20 pass |
+| 2026-12-22T10:29:25Z | Unit 6 | Upgraded `.github/workflows/pages.yml` to run PR verification on Node 24 with current action majors (`v7`/`v6`/`v5`), warn on `isPlaceholder: true`, and deploy `dist/` on `main`. | Gate every PR with automated unit tests, static build, and headless Chrome UI verification without Node 20 deprecation warnings. | `.github/workflows/pages.yml`, `README.md` | `npm test` 15/15 pass, `npm run build` exit 0, `verify:ui -- --dir dist` 20/20 pass |
