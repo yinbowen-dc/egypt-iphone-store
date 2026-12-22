@@ -12,11 +12,11 @@
   <header>
     <div class="nav">
       <a class="brand" href="./"><span class="brand-dot" aria-hidden="true"></span> <span id="brandName">CAIRO APPLE HUB</span></a>
-      <div class="nav-right">
-        <button class="lang-btn active" type="button" id="lAr">العربية</button>
-        <button class="lang-btn" type="button" id="lZh">中文</button>
-        <button class="lang-btn" type="button" id="lEn">EN</button>
-      </div>
+      <nav class="nav-right" aria-label="Language switcher">
+        <button class="lang-btn active" type="button" id="lAr" aria-pressed="true">العربية</button>
+        <button class="lang-btn" type="button" id="lZh" aria-pressed="false">中文</button>
+        <button class="lang-btn" type="button" id="lEn" aria-pressed="false">EN</button>
+      </nav>
     </div>
   </header>
 
@@ -31,12 +31,12 @@
 
     <div class="filter-bar">
       <div class="filter-row">
-        <div class="filter-group" id="modelFilters"></div>
+        <div class="filter-group" id="modelFilters" role="group" aria-label="Model filters"></div>
         <div class="filter-group">
-          <select id="batteryFilter" class="filter-select">
-            <option value="0" id="optBattAll">كل نسب البطارية</option>
-            <option value="90" id="optBatt90">بطارية 90% فأعلى</option>
-            <option value="85" id="optBatt85">بطارية 85% فأعلى</option>
+          <select id="batteryFilter" class="filter-select" aria-label="Battery health filter">
+            <option value="0" id="optBattAll"></option>
+            <option value="90" id="optBatt90"></option>
+            <option value="85" id="optBatt85"></option>
           </select>
         </div>
       </div>
@@ -50,45 +50,47 @@
     </section>
   </main>
 
-  <div class="modal-mask" id="orderMask">
-    <div class="modal">
+  <div class="modal-mask" id="orderMask" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
       <div class="modal-header">
-        <h2 id="mTitle">حجز ومعاينة الجهاز</h2>
-        <button type="button" class="modal-close" id="closeOrderBtn" data-close-modal>✕</button>
+        <h2 id="mTitle"></h2>
+        <button type="button" class="modal-close" id="closeOrderBtn" data-close-modal aria-label="Close">✕</button>
       </div>
       <div id="mDeviceBox" class="device-summary"></div>
 
-      <form id="reserveForm">
+      <form id="reserveForm" novalidate>
         <div class="field">
-          <label for="oName" id="lName">الاسم بالكامل *</label>
-          <input id="oName" required placeholder="مثال: كريم حسن" />
+          <label for="oName" id="lName"></label>
+          <input id="oName" name="name" autocomplete="name" required />
         </div>
         <div class="field">
-          <label for="oPhone" id="lPhone">رقم الموبايل / واتساب (مصر 01...) *</label>
-          <input id="oPhone" required placeholder="01012345678" />
+          <label for="oPhone" id="lPhone"></label>
+          <input id="oPhone" name="phone" type="tel" autocomplete="tel" required />
         </div>
         <div class="field">
-          <label for="oDelivery" id="lCity">طريقة الاستلام *</label>
-          <select id="oDelivery">
-            <option value="cairo" id="optDelCairo">معاينة واستلام في القاهرة / الجيزة</option>
-            <option value="bosta" id="optDelBosta">شحن مؤمّن عبر Bosta لجميع المحافظات</option>
+          <label for="oDelivery" id="lCity"></label>
+          <select id="oDelivery" name="delivery">
+            <option value="cairo" id="optDelCairo"></option>
+            <option value="bosta" id="optDelBosta"></option>
           </select>
         </div>
 
-        <div class="field"><label id="lPay">طريقة الدفع المفضلة *</label></div>
-        <div class="pay-choice">
-          <div class="pay-card active" id="pcDeposit">
-            <span id="payDepositText">عربون 500 ج.م (InstaPay / فودافون كاش) + الباقي عند المعاينة</span>
-          </div>
-          <div class="pay-card" id="pcValu">
-            <span id="payValuText">تقسيط عبر valU / Sympl / فيزا بنك</span>
-          </div>
+        <div class="field"><label id="lPay"></label></div>
+        <div class="pay-choice" role="radiogroup" aria-labelledby="lPay">
+          <button type="button" class="pay-card active" id="pcDeposit" role="radio" aria-checked="true">
+            <span id="payDepositText"></span>
+          </button>
+          <button type="button" class="pay-card" id="pcValu" role="radio" aria-checked="false">
+            <span id="payValuText"></span>
+          </button>
         </div>
 
-        <button type="submit" class="btn-buy" style="width:100%;padding:12px;" id="mSubmitBtn">تأكيد حجز الجهاز</button>
+        <div id="formError" class="form-error" role="alert" aria-live="polite"></div>
+
+        <button type="submit" class="btn-buy" style="width:100%;padding:12px;" id="mSubmitBtn"></button>
       </form>
 
-      <div class="wa-preview" id="waPreview"></div>
+      <div class="wa-preview" id="waPreview" aria-live="polite"></div>
     </div>
   </div>
 

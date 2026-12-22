@@ -43,6 +43,17 @@ Goal: upgrade `shopify-storefront-demo` (`yinbowen-dc/egypt-iphone-store`) from 
 - `npm test`: **14/14 passed** (`0` failures).
 - `npm run verify:ui`: **11/20 passed, 9 failed** (`trilingual-localization-ar` now green, `rawPaid=false`, `series13PM=true`).
 
+### Unit 3: Complete trilingual i18n, RTL parity, and accessibility
+
+- Localized `<title>`, top bar, hero, filter dropdown options, card badges, and full reservation modal (title, labels, placeholders, delivery options, payment options, submit button, device summary, confirmation) across `ar` (RTL), `zh` (LTR), and `en` (LTR).
+- Persisted language selection in `localStorage` and wired `?lang=ar|zh|en` URL query parameter support.
+- Replaced clickable `.pay-card` `<div>` elements with `<button type="button" role="radio" aria-checked="...">` controls inside `role="radiogroup"`.
+- Added `role="dialog"`, `aria-modal="true"`, Escape-key closing, backdrop click closing, and focus restoration to the trigger control.
+- `npm test`: **14/14 passed**.
+- `npm run verify:ui`: **16/20 passed, 4 failed** (up from 11/20).
+  - Newly passing: `query-lang-dir-zh`, `query-lang-dir-en`, `trilingual-localization-zh`, `trilingual-localization-en`, `a11y-dialog-radios-and-escape-close`.
+  - Remaining 4 failures are the Unit 4 features (`whatsapp-real-link-no-alert`, `phone-validation-and-reservation-handoff`, `empty-filter-state-and-reset`, `sku-deep-link-and-series-integrity`).
+
 ## Decision trail
 
 | Timestamp (UTC) | Unit | Decision | Reason | Evidence | Result |
@@ -50,3 +61,4 @@ Goal: upgrade `shopify-storefront-demo` (`yinbowen-dc/egypt-iphone-store`) from 
 | 2026-12-22T10:19:45Z | Unit 0 | Built zero-dependency CDP verifier using Node built-in `WebSocket` and `fetch`, preferring `chrome-headless-shell` on macOS and `google-chrome` on Linux. | Avoids heavy browser-framework installs, fixes macOS Chrome 159 headless `Page.navigate` stall, and works in GitHub Actions `ubuntu-latest`. | `scripts/verify-ui.mjs`, `scripts/dev-server.mjs`, `test/dev-server.test.mjs` | Baseline captured: `npm test` 2/2 pass, `verify:ui` 7/20 pass (13 expected fails) |
 | 2026-12-22T10:21:05Z | Unit 1 | Removed `.anno` blocks, `.anno-btn`, `show-anno`, and `window.alert()`; introduced tested `escapeHtml` and `textContent` DOM rendering for reservation output. | Subtract demo dead weight and neutralize DOM XSS before extracting data and domain modules. | `index.html`, `src/domain.js`, `test/domain.test.mjs` | `npm test` 3/3 pass, `verify:ui` 10/20 pass (`no-operator-anno-leak`, `dom-xss-protection`, `zero-runtime-and-network-errors` green) |
 | 2026-12-22T10:23:58Z | Unit 2 | Extracted `data/inventory.json`, `config/store.json` (`isPlaceholder: true`), `src/i18n.js`, `src/domain.js`, `src/styles.css`, and `src/app.js`. | Separate boundary data and pure domain logic from DOM shell so schema, phone validation, and URL builders are unit tested. | `data/inventory.json`, `config/store.json`, `src/domain.js`, `test/domain.test.mjs`, `test/data.test.mjs` | `npm test` 14/14 pass, `verify:ui` 11/20 pass (`series13PM=true`) |
+| 2026-12-22T10:24:54Z | Unit 3 | Completed trilingual localization, `localStorage` + `?lang=` persistence, ARIA radiogroup buttons, dialog semantics, Escape close, and focus restoration. | Eliminate mixed-language modal leaks and bring interactive controls to accessible keyboard semantics across RTL and LTR. | `index.html`, `src/app.js` | `npm test` 14/14 pass, `verify:ui` 16/20 pass (zero mixed-language leaks, a11y green) |
