@@ -147,6 +147,14 @@ function setLang(lang, { persist = true, syncUrl = false } = {}) {
     .map(([h, d]) => `<div class="qc-item"><strong>${escapeHtml(h)}</strong>${escapeHtml(d)}</div>`)
     .join('');
 
+  document.getElementById('fWarrantyTitle').textContent = c.footerWarrantyTitle;
+  document.getElementById('fWarrantyBody').textContent = c.footerWarrantyBody;
+  document.getElementById('fPickupTitle').textContent = c.footerPickupTitle;
+  document.getElementById('fPickupAddress').textContent = getLocalizedField(storeConfig?.pickupAddress, curLang);
+  document.getElementById('fWorkingHours').textContent = getLocalizedField(storeConfig?.workingHours, curLang);
+  document.getElementById('fPaymentTitle').textContent = c.footerPaymentTitle;
+  document.getElementById('fPaymentBody').textContent = c.footerPaymentBody;
+
   updateModalCopy();
   renderFilters();
   renderCatalog();

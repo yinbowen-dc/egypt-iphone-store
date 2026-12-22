@@ -64,6 +64,15 @@ Goal: upgrade `shopify-storefront-demo` (`yinbowen-dc/egypt-iphone-store`) from 
 - `npm test`: **14/14 passed**.
 - `npm run verify:ui`: **20/20 passed, 0 failed** (up from 16/20).
 
+### Unit 5: SEO, WhatsApp share cards, trust footer, and static build
+
+- Added `<meta name="description">`, Open Graph (`og:title`, `og:description`, `og:image`, `og:url`, `og:type`), Twitter card tags, `assets/favicon.svg`, `assets/og-card.png` (1200x630 PNG verified visually), `robots.txt`, and localized trilingual trust footer (warranty policy, Cairo/Giza pickup address & working hours from `config/store.json`, payment methods).
+- Added `scripts/build.mjs` (`npm run build`) to validate `data/inventory.json` and `config/store.json`, inject JSON-LD `ItemList` / `Product` schema into `dist/index.html`, and copy only the 10 production files into `dist/` (excluding tests, scripts, docs, workflows, and `package.json`).
+- Added `test/build.test.mjs` and ignored `dist/` in `.gitignore`.
+- `npm test`: **15/15 passed**.
+- `npm run build`: exited 0, produced 10 production files and 5 JSON-LD `Product` entries, emitted placeholder warning for `isPlaceholder: true`.
+- `npm run verify:ui -- --dir dist`: **20/20 passed, 0 failed**.
+
 ## Decision trail
 
 | Timestamp (UTC) | Unit | Decision | Reason | Evidence | Result |
@@ -73,3 +82,4 @@ Goal: upgrade `shopify-storefront-demo` (`yinbowen-dc/egypt-iphone-store`) from 
 | 2026-12-22T10:23:58Z | Unit 2 | Extracted `data/inventory.json`, `config/store.json` (`isPlaceholder: true`), `src/i18n.js`, `src/domain.js`, `src/styles.css`, and `src/app.js`. | Separate boundary data and pure domain logic from DOM shell so schema, phone validation, and URL builders are unit tested. | `data/inventory.json`, `config/store.json`, `src/domain.js`, `test/domain.test.mjs`, `test/data.test.mjs` | `npm test` 14/14 pass, `verify:ui` 11/20 pass (`series13PM=true`) |
 | 2026-12-22T10:24:54Z | Unit 3 | Completed trilingual localization, `localStorage` + `?lang=` persistence, ARIA radiogroup buttons, dialog semantics, Escape close, and focus restoration. | Eliminate mixed-language modal leaks and bring interactive controls to accessible keyboard semantics across RTL and LTR. | `index.html`, `src/app.js` | `npm test` 14/14 pass, `verify:ui` 16/20 pass (zero mixed-language leaks, a11y green) |
 | 2026-12-22T10:26:36Z | Unit 4 | Wired real localized `wa.me` links, copy fallbacks, inline Egyptian phone validation, deterministic reservation refs, payment instructions, `?sku=` detail modal, search/sort/status badges, and empty-filter reset. | Replace prototype stubs with a complete WhatsApp and deposit/installment conversion loop and per-SKU inspection view. | `index.html`, `src/app.js`, `scripts/verify-ui.mjs` | `npm test` 14/14 pass, `verify:ui` 20/20 pass |
+| 2026-12-22T10:27:56Z | Unit 5 | Added SEO/OG meta tags, `assets/favicon.svg`, 1200x630 `assets/og-card.png`, `robots.txt`, localized trust footer, and `scripts/build.mjs` with JSON-LD `Product` injection into clean `dist/`. | Give WhatsApp and search engines valid share previews and structured product data while keeping test/script/doc files out of deployed output. | `scripts/build.mjs`, `test/build.test.mjs`, `assets/og-card.png`, `index.html` | `npm test` 15/15 pass, `npm run build` exit 0, `verify:ui -- --dir dist` 20/20 pass |
